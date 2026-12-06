@@ -66,8 +66,8 @@ pnpm run dev
 | `pnpm run tauri:dev`               | Tauri desktop development mode                                                 |
 | `pnpm run build`                   | Build the frontend to `dist/` (static checks are handled by `check:parallel`)  |
 | `pnpm run tauri:build`             | Build the full desktop installer                                               |
-| `pnpm run build:app`               | Build the full edition and copy it to `artifacts/full/`                        |
-| `pnpm run build:app --lite`        | Build the Lite edition and copy it to `artifacts/lite/`                        |
+| `pnpm run build:app`               | Build the full edition and copy it to `artifacts/`                             |
+| `pnpm run build:app --lite`        | Build the Lite edition and copy it to `artifacts/`                             |
 | `pnpm run build:app --all`         | Build both editions in sequence                                                |
 | `pnpm run verify`                  | Formatting, lint, types, tests, build, and Rust checks                         |
 | `pnpm run verify:fast`             | Same as above, skipping the frontend build                                     |

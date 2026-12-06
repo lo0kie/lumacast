@@ -60,7 +60,7 @@ def main() -> int:
             if edition == "lite" and filename.startswith("LumaCast_"):
                 errors.append(f"{manifest_name}/{key} 文件名不属于 lite 版：{filename}")
                 continue
-            artifact = find_artifact(root / edition, filename)
+            artifact = find_artifact(root, filename)
             if artifact is None:
                 errors.append(f"{manifest_name}/{key} 找不到唯一产物：{filename}")
                 continue

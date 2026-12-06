@@ -47,7 +47,7 @@ def tauri_command(pnpm: str, edition: str, debug: bool, unsigned: bool) -> list[
 
 
 def build_edition(pnpm: str, edition: str, debug: bool, unsigned: bool) -> bool:
-    """Run one tauri build and copy its bundle into artifacts/<edition>."""
+    """Run one tauri build and copy its NSIS installers into artifacts/."""
     profile = "debug" if debug else "release"
     bundle = TARGET / profile / "bundle"
     clean_profile(profile)
@@ -68,15 +68,18 @@ def build_edition(pnpm: str, edition: str, debug: bool, unsigned: bool) -> bool:
         print(f"bundle directory not found: {bundle}", file=sys.stderr)
         return False
 
-    destination = ARTIFACTS / edition
-    shutil.copytree(bundle, destination)
-    normalize_artifact_names(destination)
+    for path in sorted((bundle / "nsis").iterdir()):
+        if not path.is_file():
+            continue
+        target = ARTIFACTS / path.name.replace(" ", "-")
+        shutil.copy2(path, target)
+    normalize_artifact_names(ARTIFACTS)
     # 签名是否齐全由 check_updater_artifacts.py 统一校验；这里只做信息输出。
-    signatures = sorted(destination.rglob("*.sig"))
+    signatures = sorted(ARTIFACTS.rglob("*.sig"))
     if signatures:
         print(f"{len(signatures)} updater signature(s):")
         for path in signatures:
-            print(f"    {path.relative_to(destination)}")
+            print(f"    {path.relative_to(ARTIFACTS)}")
     return True
 
 
@@ -118,14 +121,12 @@ def generate_latest(
         tag,
         "--check-version",
         "--bundle",
-        str(ARTIFACTS / edition),
+        str(ARTIFACTS),
         "--artifact-prefix",
         "LumaCast-Lite" if edition == "lite" else "LumaCast",
         "--output",
         str(output),
     ]
-    if url_base:
-        command.extend(["--url-base", f"{url_base.rstrip('/')}/{edition}"])
     if notes_file:
         command.extend(["--notes-file", notes_file])
 
@@ -184,15 +185,11 @@ def main() -> int:
 
     if args.latest_only:
         tag = args.tag or f"v{tauri_version()}"
+        if not any(ARTIFACTS.glob("*-setup.exe")):
+            print("找不到安装包；先完整构建，或检查 --lite / --all。", file=sys.stderr)
+            return 1
+        normalize_artifact_names(ARTIFACTS)
         for name in selected:
-            destination = ARTIFACTS / name
-            if not destination.is_dir():
-                print(
-                    f"找不到 {destination}；先完整构建，或检查 --lite / --all。",
-                    file=sys.stderr,
-                )
-                return 1
-            normalize_artifact_names(destination)
             if not generate_latest(name, tag, args.latest_url_base, args.notes_file):
                 return 1
         print("\nupdater manifests regenerated")
@@ -225,8 +222,7 @@ def main() -> int:
                 if not generate_latest(name, tag, args.latest_url_base, args.notes_file):
                     return 1
 
-    destination = ARTIFACTS / selected[0] if len(selected) == 1 else ARTIFACTS
-    print(f"\ninstallers copied to {destination}")
+    print(f"\ninstallers copied to {ARTIFACTS}")
     return 0
 
 

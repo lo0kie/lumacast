@@ -22,30 +22,29 @@ from urllib.parse import quote
 
 from common import ROOT, repository_slug, tauri_version
 
-BUNDLE = ROOT / "src-tauri" / "target" / "release" / "bundle"
+BUNDLE = ROOT / "artifacts"
 OUTPUT = ROOT / "artifacts" / "latest.json"
 
 # Tauri 的 platform key 决定客户端挑哪个包下载。
 # 形如 `{os}-{arch}-{installer}`，installer 取自 updater crate 的 Installer::name()：
-# Windows 上 nsis / msi，macOS 是 app，Linux 是 appimage / deb / rpm。
+# Windows 上只发布 nsis，macOS 是 app，Linux 是 appimage / deb / rpm。
 # 缺 installer 后缀的 `{os}-{arch}` 可作为回退键。
 # 默认只生成当前平台；`LUMA_PLATFORMS=all` 或逗号分隔的键可覆盖。
 PLATFORM_TARGETS = {
     "windows": [
-        ("windows-x86_64-nsis", "nsis", "*-setup.exe"),
-        ("windows-x86_64-msi", "msi", "*.msi"),
+        ("windows-x86_64-nsis", "*-setup.exe"),
     ],
     "darwin": [
         # Tauri writes the architecture into the artifact name when both
         # architectures are published. Never pair both keys with a generic
         # archive: that would offer an x64 build to Apple Silicon users (or
         # vice versa).
-        ("darwin-x86_64-app", "macos", ("*x86_64*.app.tar.gz", "*x64*.app.tar.gz")),
-        ("darwin-aarch64-app", "macos", ("*aarch64*.app.tar.gz", "*arm64*.app.tar.gz")),
+        ("darwin-x86_64-app", ("*x86_64*.app.tar.gz", "*x64*.app.tar.gz")),
+        ("darwin-aarch64-app", ("*aarch64*.app.tar.gz", "*arm64*.app.tar.gz")),
     ],
     "linux": [
-        ("linux-x86_64-appimage", "appimage", "*.AppImage.tar.gz"),
-        ("linux-x86_64-deb", "deb", "*.deb"),
+        ("linux-x86_64-appimage", "*.AppImage.tar.gz"),
+        ("linux-x86_64-deb", "*.deb"),
     ],
 }
 
@@ -57,7 +56,7 @@ PLATFORM_FALLBACK = {
 }
 
 
-def selected_targets() -> list[tuple[str, str, str | tuple[str, ...]]]:
+def selected_targets() -> list[tuple[str, str | tuple[str, ...]]]:
     requested = os.environ.get("LUMA_PLATFORMS", "").strip()
     if requested == "all":
         return [target for group in PLATFORM_TARGETS.values() for target in group]
@@ -72,7 +71,7 @@ def selected_targets() -> list[tuple[str, str, str | tuple[str, ...]]]:
         return selected
 
     platforms = [sys.platform]
-    targets: list[tuple[str, str, str]] = []
+    targets: list[tuple[str, str | tuple[str, ...]]] = []
     for platform in platforms:
         platform = platform.strip()
         if platform.startswith("win"):
@@ -86,16 +85,17 @@ def selected_targets() -> list[tuple[str, str, str | tuple[str, ...]]]:
 
 def find_artifact(
     bundle: Path,
-    directory: str,
     patterns: str | tuple[str, ...],
     prefix: str | None = None,
 ) -> Path | None:
-    """Find an installer for one edition inside that edition's bundle directory."""
+    """Find an installer for one edition inside that edition's artifact directory."""
     candidates = (patterns,) if isinstance(patterns, str) else patterns
     for pattern in candidates:
-        matches = sorted((bundle / directory).glob(pattern))
+        matches = sorted(bundle.glob(pattern))
         if prefix:
             matches = [path for path in matches if path.name.startswith(prefix)]
+            if prefix == "LumaCast":
+                matches = [path for path in matches if not path.name.startswith("LumaCast-")]
         if matches:
             return matches[0]
     return None
@@ -172,8 +172,8 @@ def main() -> int:
 
     bundle = Path(args.bundle)
     platforms: dict[str, dict[str, str]] = {}
-    for key, directory, pattern in selected_targets():
-        artifact = find_artifact(bundle, directory, pattern, args.artifact_prefix)
+    for key, pattern in selected_targets():
+        artifact = find_artifact(bundle, pattern, args.artifact_prefix)
         if artifact is None:
             continue
         platforms[key] = build_entry(
@@ -187,8 +187,7 @@ def main() -> int:
         print(f"在 {bundle} 下找不到任何安装包", file=sys.stderr)
         return 1
 
-    # 每个平台补一个无 installer 后缀的回退键；Windows 优先 NSIS，
-    # 避免 MSI 要求先退出应用。
+    # 每个平台补一个无 installer 后缀的回退键；Windows 使用 NSIS。
     for key, fallback in PLATFORM_FALLBACK.items():
         if key in platforms and fallback not in platforms:
             platforms[fallback] = platforms[key]

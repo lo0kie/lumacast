@@ -65,8 +65,8 @@ pnpm run dev
 | `pnpm run tauri:dev`               | Tauri 桌面开发模式                                  |
 | `pnpm run build`                   | 构建前端到 `dist/`（静态检查交给 `check:parallel`） |
 | `pnpm run tauri:build`             | 构建完整版桌面安装包                                |
-| `pnpm run build:app`               | 构建完整版并复制到 `artifacts/full/`                |
-| `pnpm run build:app --lite`        | 构建 Lite 版并复制到 `artifacts/lite/`              |
+| `pnpm run build:app`               | 构建完整版并复制到 `artifacts/`                     |
+| `pnpm run build:app --lite`        | 构建 Lite 版并复制到 `artifacts/`                   |
 | `pnpm run build:app --all`         | 依次构建两个版本                                    |
 | `pnpm run verify`                  | 格式、lint、类型、测试、构建、Rust 检查             |
 | `pnpm run verify:fast`             | 同上，跳过前端构建                                  |

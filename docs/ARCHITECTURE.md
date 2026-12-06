@@ -211,12 +211,12 @@ GENA LastChange ←──── EventSink / Tauri event lumacast://status
 
 ## 构建产物
 
-| 产物                        | 路径                                 |
-| --------------------------- | ------------------------------------ |
-| 前端静态资源                | `dist/`                              |
-| Tauri 安装包（NSIS/MSI 等） | `src-tauri/target/release/bundle/`   |
-| 归档后的安装包              | `artifacts/full/`、`artifacts/lite/` |
-| 完整版构建输入              | `.cache/mpv/`（按固定哈希下载）      |
+| 产物                 | 路径                               |
+| -------------------- | ---------------------------------- |
+| 前端静态资源         | `dist/`                            |
+| Tauri 安装包（NSIS） | `src-tauri/target/release/bundle/` |
+| 归档后的安装包       | `artifacts/`                       |
+| 完整版构建输入       | `.cache/mpv/`（按固定哈希下载）    |
 
 ## 质量门禁
 

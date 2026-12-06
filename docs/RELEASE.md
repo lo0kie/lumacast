@@ -65,7 +65,7 @@ python scripts/fetch_mpv.py
 1. 提升 `src-tauri/tauri.conf.json`、`package.json`、`src/contracts/config.ts`、
    `src-tauri/Cargo.toml` 的版本号。
 2. 带签名变量执行 `pnpm run build:app --all`，产物分别在
-   `artifacts/full/` 与 `artifacts/lite/`。
+   `artifacts/`。
    构建完成后会同时生成 `artifacts/latest.json` 与
    `artifacts/latest-lite.json`；`--tag` 可覆盖默认的 `v<version>`，
    `--skip-latest` 可跳过清单生成。建议加上
@@ -153,8 +153,7 @@ https://github.com/lo0kie/lumacast/releases/latest/download/latest-lite.json
 5. 启动已安装的 0.1.0，检查更新 → 下载 → 安装，确认升级到 0.1.1。
 6. 还原 `endpoints` 与版本号。
 
-清单中的下载地址会指向 `http://127.0.0.1:8800/full/...` 与
-`http://127.0.0.1:8800/lite/...`。
+清单中的下载地址会指向 `http://127.0.0.1:8800/...`。
 
 已有安装包、只想重写清单时，无需重新打包：
 
@@ -221,8 +220,7 @@ cargo run --quiet --example verify_updater -- ..\artifacts
 
 ```
 windows-x86_64-nsis   → LumaCast_<ver>_x64-setup.exe
-windows-x86_64-msi    → LumaCast_<ver>_x64_en-US.msi
-windows-x86_64        → 同上 NSIS（回退键，避免 MSI 要求先退出应用）
+windows-x86_64        → 同上 NSIS（回退键）
 ```
 
 macOS 发布必须让安装包文件名带架构标记（`x86_64`/`x64` 或
@@ -230,7 +228,7 @@ macOS 发布必须让安装包文件名带架构标记（`x86_64`/`x64` 或
 
 > [!NOTE]
 > 来自 fork 的 PR 拿不到 secrets，所以 `pull_request` 事件只跑一次不带签名的
-> 完整打包，验证 NSIS / MSI 能出包；签名与发布只在 tag 上执行。
+> 完整打包，验证 NSIS 能出包；签名与发布只在 tag 上执行。
 
 ## GitHub Pages 演示站
 

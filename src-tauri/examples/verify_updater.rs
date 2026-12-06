@@ -24,12 +24,7 @@ fn find_artifact(root: &Path, filename: &str) -> Option<PathBuf> {
     None
 }
 
-fn verify_manifest(
-    root: &Path,
-    manifest_name: &str,
-    edition: &str,
-    public_key: &PublicKey,
-) -> Result<(), String> {
+fn verify_manifest(root: &Path, manifest_name: &str, public_key: &PublicKey) -> Result<(), String> {
     let manifest_path = root.join(manifest_name);
     let manifest: Value = serde_json::from_str(
         &fs::read_to_string(&manifest_path)
@@ -47,7 +42,7 @@ fn verify_manifest(
             .and_then(Value::as_str)
             .ok_or_else(|| format!("{manifest_name}/{target}: missing url"))?;
         let filename = url.rsplit('/').next().unwrap_or_default();
-        let artifact = find_artifact(&root.join(edition), filename)
+        let artifact = find_artifact(root, filename)
             .ok_or_else(|| format!("{manifest_name}/{target}: artifact not found: {filename}"))?;
         let signature_b64 = entry
             .get("signature")
@@ -93,8 +88,8 @@ fn main() -> Result<(), String> {
         String::from_utf8(pubkey_text).map_err(|error| format!("pubkey utf8: {error}"))?;
     let public_key = PublicKey::decode(&pubkey_text).map_err(|error| format!("pubkey: {error}"))?;
 
-    verify_manifest(&root, "latest.json", "full", &public_key)?;
-    verify_manifest(&root, "latest-lite.json", "lite", &public_key)?;
+    verify_manifest(&root, "latest.json", &public_key)?;
+    verify_manifest(&root, "latest-lite.json", &public_key)?;
     println!("updater signatures verified");
     Ok(())
 }

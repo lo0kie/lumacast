@@ -169,8 +169,8 @@ pnpm install
 pnpm run dev          # 浏览器模式（mock IPC + localStorage）
 pnpm run tauri:dev    # 桌面开发模式（真实 DLNA + 播放器）
 pnpm run verify       # 全部检查与构建
-pnpm run build:app          # 完整版 → artifacts/full/
-pnpm run build:app --lite   # Lite 版 → artifacts/lite/
+pnpm run build:app          # 完整版 → artifacts/
+pnpm run build:app --lite   # Lite 版 → artifacts/
 pnpm run build:app --all    # 两个版本都构建
 pnpm run icons        # 重新生成图标
 ```
@@ -183,7 +183,7 @@ pnpm run icons        # 重新生成图标
 - push `v*` tag
 
 前端任务执行格式、lint、类型检查、测试和构建；Windows 桌面任务执行 Rust
-格式/lint/测试，构建完整版与 Lite 版并分别复制到 `artifacts/full/` 与
-`artifacts/lite/`。tag 构建会校验版本、发布说明和签名，再由独立 release job
+格式/lint/测试，构建完整版与 Lite 版并复制到 `artifacts/`。tag 构建会校验版本、
+发布说明和签名，再由独立 release job
 附带 GitHub Release。完整版构建前会运行 `scripts/fetch_mpv.py`，按固定哈希
 拉取不进入 Git 的 `mpv.exe`。

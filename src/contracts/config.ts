@@ -10,7 +10,7 @@
 export const SHARED_CONFIG = {
   app: {
     name: 'LumaCast',
-    version: '0.1.0',
+    version: '0.1.1',
     identifier: 'lookie.lumacast',
     description: '把手机里的视频，投到桌面大屏',
     repository: 'https://github.com/lo0kie/lumacast',

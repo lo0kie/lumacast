@@ -1,6 +1,6 @@
 [package]
 name = "lumacast"
-version = "0.1.0"
+version = "0.1.1"
 description = "A lightweight DLNA media renderer for the desktop"
 authors = ["LumaCast Contributors"]
 edition = "2021"
