@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "picker",
+  "description": "Minimal permissions for the cast picker window",
+  "windows": ["picker"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-close",
+    "core:window:allow-set-focus",
+    "sql:allow-load",
+    "sql:allow-select",
+    "sql:allow-execute"
+  ]
+}

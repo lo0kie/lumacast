@@ -1,0 +1,281 @@
+@use 'sass:map';
+@use 'sass:string';
+@use 'variables' as vars;
+@use 'mixins' as mx;
+
+// accent 派生色依赖 color-mix；旧内核不支持时回退为纯 accent
+$accent-tints: (
+  soft: (
+    percent: 12%,
+    against: transparent,
+  ),
+  ring: (
+    percent: 38%,
+    against: transparent,
+  ),
+  text: (
+    percent: 68%,
+    against: var(--fg),
+  ),
+  // 比强调色更亮一档：用于轨道上的默认值刻度点，两套模式都是提亮方向
+  lift: (
+    percent: 72%,
+    against: #ffffff,
+  ),
+);
+
+// 生成 color-mix() 表达式字符串，避免 Sass 解析其中的 `in oklab` 语法
+@function accent-color($name) {
+  $tint: map.get($accent-tints, $name);
+  @return string.unquote(
+    'color-mix(in oklab, var(--accent) #{map.get($tint, percent)}, #{map.get($tint, against)})'
+  );
+}
+
+:root {
+  --font-family-ui:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', 'Inter', 'PingFang SC',
+    'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+  --font-family-mono: ui-monospace, 'Cascadia Code', 'SFMono-Regular', monospace;
+
+  --font-scale: 1;
+  --app-scale: 1;
+  --space-unit: 0.25rem;
+  --card-padding: 1.25rem;
+  --page-gap: 1.5rem;
+  --titlebar-height: 2.75rem;
+  --mobile-nav-height: 3.5rem;
+  --radius: 0.75rem;
+  --radius-sm: 0.5rem;
+  --radius-pill: 999px;
+
+  // 动效：短、可取消、只为反馈存在
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+  --dur-slow: 320ms;
+  /* 切换主题时颜色过渡的时长；减少动态效果时压到近乎瞬时。 */
+  --theme-fade: 200ms;
+
+  --accent: #{map.get(vars.$accent-default, accent)};
+  --accent-fg: #{map.get(vars.$accent-default, accent-fg)};
+
+  @each $name, $tint in $accent-tints {
+    --accent-#{$name}: var(--accent);
+  }
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 30px -20px rgb(0 0 0 / 0.22);
+  --shadow-pop: 0 2px 8px rgb(0 0 0 / 0.08), 0 18px 48px -16px rgb(0 0 0 / 0.28);
+  --shadow-inset: inset 0 1px 0 rgb(255 255 255 / 0.6);
+
+  @include mx.palette(vars.$palette-light);
+
+  @each $name, $value in vars.$font-sizes {
+    --fs-#{$name}: calc(#{$value} * var(--font-scale));
+  }
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root {
+    @each $name, $tint in $accent-tints {
+      --accent-#{$name}: #{accent-color($name)};
+    }
+  }
+}
+
+[data-theme='dark'] {
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.5), 0 16px 40px -26px rgb(0 0 0 / 0.85);
+  --shadow-pop: 0 2px 10px rgb(0 0 0 / 0.5), 0 24px 60px -20px rgb(0 0 0 / 0.75);
+  --shadow-inset: inset 0 1px 0 rgb(255 255 255 / 0.04);
+
+  @include mx.palette(vars.$palette-dark);
+}
+
+// 提高对比度偏好：加强次级文字与分隔线，不改变强调色语义
+@media (prefers-contrast: more) {
+  :root {
+    --muted-fg: #4b4b4f;
+    --border: #b8b8bd;
+    --border-strong: #9d9da3;
+  }
+
+  [data-theme='dark'] {
+    --muted-fg: #d1d1d6;
+    --border: #5a5a60;
+    --border-strong: #77777e;
+  }
+}
+
+html {
+  font-size: calc(16px * var(--app-scale));
+  background: var(--bg);
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+body {
+  min-height: 100dvh;
+  margin: 0;
+  color: var(--fg);
+  background-color: var(--bg);
+  font-family: var(--font-family-ui);
+  font-size: var(--fs-base);
+  line-height: 1.55;
+  letter-spacing: 0.004em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* 元素级默认值必须放进 @layer base。
+   theme.scss 编译后是“无层”样式，无层规则永远压过 @layer utilities，
+   写在这里的 margin/letter-spacing 会把组件里的 mt-3、tracking-tight 全部吃掉。
+   Tailwind preflight 已经把 * 的 margin 归零，这里只需给标题定字体度量。 */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.012em;
+  }
+}
+
+/* 表单控件仍需可编辑、可选中 */
+input,
+textarea,
+[contenteditable='true'] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+::selection {
+  background: var(--accent);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 30%, transparent);
+  }
+}
+
+* {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+a {
+  -webkit-user-drag: none;
+}
+
+@layer base {
+  button:not(:disabled),
+  select:not(:disabled),
+  summary,
+  a[href],
+  [role='button']:not([aria-disabled='true']),
+  [role='menuitem']:not([data-disabled]),
+  [role='option']:not([data-disabled]),
+  [role='switch']:not([data-disabled]),
+  [role='tab']:not([data-disabled]),
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+.os-theme-lumacast {
+  --os-size: 10px;
+  --os-padding-perpendicular: 2px;
+  --os-padding-axis: 4px;
+  --os-track-border-radius: 0;
+  --os-handle-border-radius: 4px;
+  --os-handle-interactive-area-offset: 4px;
+  --os-handle-bg: var(--scrollbar-thumb);
+  --os-handle-bg-hover: var(--scrollbar-thumb-hover);
+  --os-handle-bg-active: var(--scrollbar-thumb-active);
+}
+
+/* 主题切换的颜色渐变。只在切换的短暂窗口内给根节点挂 .theme-fading，
+   平时不保留全局 transition，免得和组件自己的过渡互相覆盖。 */
+.theme-fading,
+.theme-fading *,
+.theme-fading *::before,
+.theme-fading *::after {
+  transition:
+    background-color var(--theme-fade) var(--ease-out),
+    border-color var(--theme-fade) var(--ease-out),
+    color var(--theme-fade) var(--ease-out),
+    fill var(--theme-fade) var(--ease-out),
+    stroke var(--theme-fade) var(--ease-out),
+    box-shadow var(--theme-fade) var(--ease-out) !important;
+}
+
+// 尊重系统的“减少动态效果”：保留状态变化，去掉位移与循环动画，主题渐变也直接跳变
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --theme-fade: 0.001ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/*
+ * Windows 高对比度：把品牌色映射回系统色，保证边框、文字、焦点和选中态
+ * 仍然可辨；不关闭 forced-color-adjust，让系统继续接管原生控件。
+ */
+@media (forced-colors: active) {
+  :root {
+    --bg: Canvas;
+    --surface: Canvas;
+    --surface-2: Canvas;
+    --surface-3: Canvas;
+    --fg: CanvasText;
+    --muted-fg: GrayText;
+    --border: CanvasText;
+    --border-strong: CanvasText;
+    --success: CanvasText;
+    --warning: CanvasText;
+    --danger: CanvasText;
+    --accent: Highlight;
+    --accent-fg: HighlightText;
+    --accent-soft: Canvas;
+    --accent-ring: Highlight;
+    --accent-text: Highlight;
+    --accent-lift: Highlight;
+    --scrollbar-thumb: CanvasText;
+    --scrollbar-thumb-hover: Highlight;
+    --scrollbar-thumb-active: Highlight;
+    --shadow-card: none;
+    --shadow-pop: none;
+    --shadow-inset: none;
+  }
+
+  .focus-ring:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 1px;
+  }
+
+  .surface-glow::before {
+    display: none;
+  }
+
+  ::selection {
+    background: Highlight;
+    color: HighlightText;
+  }
+}

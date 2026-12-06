@@ -1,0 +1,29 @@
+// 复用片段：媒体查询、控件外观重置、色板输出
+
+/// 移动优先的 min-width 断点
+@mixin from($width) {
+  @media (min-width: $width) {
+    @content;
+  }
+}
+
+/// 仅在该宽度以下生效（用于少量需要单独收窄的版式）
+@mixin until($width) {
+  @media (max-width: $width) {
+    @content;
+  }
+}
+
+/// 清除浏览器给表单控件加的默认外观
+@mixin reset-appearance {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/// 把一个 Sass 色板 map 展开成 CSS 自定义属性。
+/// 主应用与浏览器接收页共用同一份色板定义，避免两处各写一遍。
+@mixin palette($values) {
+  @each $name, $value in $values {
+    --#{$name}: #{$value};
+  }
+}

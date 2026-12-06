@@ -1,0 +1,4 @@
+# Git hooks are executed by /bin/sh; a CRLF shebang breaks them on Windows
+# checkouts with core.autocrlf=true.
+.githooks/* text eol=lf
+.gitattributes text eol=lf

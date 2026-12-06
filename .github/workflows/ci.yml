@@ -1,0 +1,297 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  # PR 可以随时取消；main/tag 上的运行要跑完发布，不能被后一次提交打断。
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUTF8: '1'
+
+jobs:
+  frontend:
+    name: Frontend checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      # 架构/格式/lint/类型/测试的唯一权威入口；build 不再重复跑这些检查。
+      - run: pnpm run check:parallel
+      - run: pnpm run check:licenses
+      - run: pnpm run build
+
+  security:
+    name: Security checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        with:
+          languages: javascript-typescript, python
+
+      - name: Perform CodeQL analysis
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4
+
+  license:
+    name: License check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run check:licenses
+
+  pages:
+    name: Deploy frontend to Pages
+    # 只从 main 发布，PR 与 tag 构建不覆盖线上演示站。
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: frontend
+    # 与 CI 的取消策略分开：正在进行的发布不因新提交被中途取消。
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # 项目页部署在 /<repo>/ 下；用户页和自定义域名（CNAME）在根路径。
+      - name: Resolve base path
+        id: base
+        shell: bash
+        run: |
+          repo="${GITHUB_REPOSITORY#*/}"
+          owner="${GITHUB_REPOSITORY_OWNER}"
+          cname=""
+          if [ -f CNAME ]; then
+            cname=CNAME
+          elif [ -f public/CNAME ]; then
+            cname=public/CNAME
+          fi
+          if [ -n "$cname" ]; then
+            echo "value=/" >> "$GITHUB_OUTPUT"
+            echo "cname=$cname" >> "$GITHUB_OUTPUT"
+          elif [ "${repo,,}" = "${owner,,}.github.io" ]; then
+            echo "value=/" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=/${repo}/" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build frontend
+        env:
+          VITE_BASE_PATH: ${{ steps.base.outputs.value }}
+          VITE_PAGES: '1'
+        run: pnpm run build
+
+      # 主前端构建关闭了 public/ 复制，自定义域名必须显式写进发布产物，
+      # 否则 GitHub Pages 会退回 *.github.io 地址。
+      - name: Copy CNAME
+        if: steps.base.outputs.cname != ''
+        run: cp "${{ steps.base.outputs.cname }}" dist/CNAME
+
+      # 产物里没有下划线开头的路径，但显式关掉 Jekyll 可以避免任何静态处理。
+      - name: Disable Jekyll
+        run: touch dist/.nojekyll
+
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+        with:
+          path: dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+
+  desktop:
+    name: Windows desktop
+    runs-on: windows-latest
+    timeout-minutes: 90
+    needs: frontend
+    # 普通构建只读；发布权限放在独立的 release job。
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: src-tauri -> target
+
+      - run: pnpm install --frozen-lockfile
+
+      # tag 与版本、发布说明、endpoint 的对齐要在长时间构建前失败。
+      - name: Check release metadata
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          PYTHONUTF8: '1'
+        run: >-
+          python scripts/check_release.py
+          --tag "${{ github.ref_name }}"
+          --notes "docs/release-notes/${{ github.ref_name }}.md"
+
+      # build.rs 只要求接收页产物；主前端由后面的 tauri build 再构建。
+      - name: Prepare receiver assets
+        run: pnpm run build:receiver
+
+      - name: Rust formatting
+        working-directory: src-tauri
+        run: cargo fmt --check
+
+      - name: Rust lints
+        working-directory: src-tauri
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Rust tests
+        working-directory: src-tauri
+        run: cargo test --all-targets
+
+      - name: Rust tests (lite edition)
+        working-directory: src-tauri
+        env:
+          LUMACAST_EDITION: lite
+        run: cargo test --all-targets
+
+      # mpv.exe 不入库（超过 GitHub 单文件限制），构建前按固定哈希拉取。
+      - name: Cache mpv archive
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .cache/mpv
+          key: mpv-20261204-${{ runner.os }}
+
+      - name: Fetch bundled mpv
+        run: python scripts/fetch_mpv.py
+
+      # 签名私钥只在这里注入；release job 不持有密钥。
+      - name: Build installers (release tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          PYTHONUTF8: '1'
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: >-
+          python scripts/build.py --all
+          --tag "${{ github.ref_name }}"
+          --notes-file "docs/release-notes/${{ github.ref_name }}.md"
+
+      # main / PR 不注入签名密钥，只验证完整打包能通过。
+      - name: Build installers (unsigned)
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        env:
+          PYTHONUTF8: '1'
+        run: python scripts/build.py --all --unsigned
+
+      - name: Check updater artifacts
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          PYTHONUTF8: '1'
+        run: python scripts/check_updater_artifacts.py
+
+      - name: Verify updater signatures
+        if: startsWith(github.ref, 'refs/tags/v')
+        working-directory: src-tauri
+        run: cargo run --quiet --example verify_updater -- ..\artifacts
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: github.event_name != 'pull_request'
+        with:
+          name: windows-installers
+          path: artifacts
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: desktop
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    # 建议在仓库设置里给 release 环境加 required reviewers。
+    environment: release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: windows-installers
+          path: artifacts
+
+      - name: Attach installers and manifests to release
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
+        with:
+          files: artifacts/**/*
+          body_path: docs/release-notes/${{ github.ref_name }}.md
+          prerelease: ${{ contains(github.ref_name, '-') }}

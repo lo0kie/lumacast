@@ -1,0 +1,24 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "LumaCast",
+  "identifier": "lookie.lumacast",
+  "bundle": {
+    "shortDescription": "轻量桌面 DLNA 媒体渲染器 | Lightweight desktop DLNA media renderer",
+    "longDescription": "LumaCast 是一个轻量的桌面 DLNA/UPnP 媒体渲染器：手机视频 App 在局域网内发现它并推送视频，可选择本机播放器或浏览器接收播放，支持插件扩展播放器、主题化设置与常驻托盘。完整版内置 mpv，Lite 版可自行配置播放器。\n\nLumaCast is a lightweight desktop DLNA/UPnP media renderer. Phone video apps on the same LAN can discover it and cast media to a local player or the browser receiver. It includes plugin-based player adapters, themed settings, and a system tray presence. The full edition bundles mpv; the Lite edition lets you configure your own player.",
+    "resources": {
+      "../LICENSE": "LICENSE",
+      "../docs/THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md",
+      "../public/receiver-hls.LICENSE.txt": "licenses/hls.js.txt",
+      "resources/mpv/mpv.exe": "mpv/mpv.exe",
+      "resources/mpv/Copyright": "mpv/Copyright",
+      "resources/mpv/LICENSE.GPL": "mpv/LICENSE.GPL",
+      "resources/mpv/LICENSE.LGPL": "mpv/LICENSE.LGPL",
+      "resources/mpv/README.md": "mpv/README.md"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": ["https://github.com/lo0kie/lumacast/releases/latest/download/latest.json"]
+    }
+  }
+}

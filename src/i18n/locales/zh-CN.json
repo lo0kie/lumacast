@@ -1,0 +1,433 @@
+{
+  "app": {
+    "name": "LumaCast"
+  },
+  "nav": {
+    "dashboard": "概览",
+    "plugins": "插件",
+    "settings": "设置",
+    "help": "帮助",
+    "about": "关于"
+  },
+  "common": {
+    "loading": "加载中…",
+    "test": "测试",
+    "cancel": "取消",
+    "close": "关闭",
+    "clear": "清除",
+    "error": "页面加载失败",
+    "retry": "重试"
+  },
+  "contextMenu": {
+    "cut": "剪切",
+    "copy": "复制",
+    "paste": "粘贴",
+    "selectAll": "全选"
+  },
+  "status": {
+    "running": "运行中",
+    "stopped": "已停止"
+  },
+  "transport": {
+    "stopped": "已停止",
+    "playing": "正在播放",
+    "paused": "已暂停",
+    "transitioning": "切换中",
+    "no_media": "等待投屏"
+  },
+  "dashboard": {
+    "title": "概览",
+    "restart": "重启服务",
+    "restartedToast": "设备服务已重启",
+    "device": {
+      "discoveryHint": "从手机视频应用的投屏列表中选择「{name}」"
+    },
+    "nowPlaying": {
+      "title": "正在播放",
+      "emptyTitle": "暂无投屏内容",
+      "emptyHint": "手机发起投屏后，此处显示媒体信息与播放状态。",
+      "unknownTitle": "未知媒体",
+      "source": "来自手机投屏",
+      "viaAdapter": "来自手机投屏 · {name}"
+    },
+    "tips": {
+      "title": "使用提示",
+      "item1": "手机与电脑须连接同一 Wi-Fi 或热点。",
+      "item2": "若应用无法发现设备，请允许 LumaCast 通过 Windows 防火墙。",
+      "item3": "无法播放时，请在设置中确认播放器路径有效。",
+      "more": "查看详细帮助"
+    }
+  },
+  "castPicker": {
+    "windowTitle": "选择播放器",
+    "description": "选择这次投屏在哪里播放。LumaCast 不会自动拉起播放器。",
+    "dismiss": "忽略本次投屏",
+    "pending": "等待选择播放器",
+    "pendingSource": "已接收投屏 · 等待选择播放器",
+    "openPicker": "选择播放器",
+    "emptyTitle": "当前无待处理投屏",
+    "emptyHint": "收到新投屏时，此窗口将自动打开。",
+    "closeWindow": "关闭窗口",
+    "noPlayers": "没有可用的播放器。请在「插件」页启用插件，或启用内置播放器。",
+    "footnote": "每次投屏均需选择目标，不记忆上次选择；点击窗口外部将忽略本次投屏。",
+    "adapters": "播放目标",
+    "launchOnly": "仅启动",
+    "browserHint": "在本机浏览器中打开接收页，可同步播放进度。",
+    "pluginAdapter": "插件",
+    "defaultAdapter": "默认",
+    "bundledHint": "使用完整版随包安装的 MPV 组件",
+    "supports": "支持：{list}",
+    "coreOnly": "仅加载、播放与停止",
+    "capabilities": {
+      "pause": "暂停",
+      "seek": "进度",
+      "volume": "音量",
+      "mute": "静音",
+      "speed": "倍速",
+      "snapshot": "状态同步"
+    },
+    "unavailable": "不可用"
+  },
+  "settings": {
+    "title": "设置",
+    "resetAll": "重置全部设置",
+    "resetToast": "已恢复默认设置",
+    "resetTitle": "重置全部设置？",
+    "resetConfirm": "将恢复设备、播放器与外观的默认设置。是否继续？",
+    "resetConfirmAction": "确认重置",
+    "language": {
+      "label": "界面语言",
+      "system": "跟随系统",
+      "zhCN": "简体中文"
+    },
+    "device": {
+      "title": "设备",
+      "friendlyName": "设备名称",
+      "port": "连接端口",
+      "autoStart": "开机自启",
+      "startMinimized": "启动时最小化",
+      "closeToTray": "关闭时隐藏到托盘",
+      "showShortcut": "全局快捷键",
+      "shortcutRecording": "请按下组合键…",
+      "shortcutEmpty": "未设置",
+      "shortcutReset": "恢复默认快捷键",
+      "shortcutModifierRequired": "请同时按下 Ctrl、Alt、Shift 或 Win 中的至少一个。"
+    },
+    "appearance": {
+      "title": "外观",
+      "mode": "明暗模式",
+      "modeSystem": "跟随系统",
+      "modeLight": "浅色",
+      "modeDark": "深色",
+      "fontFamily": "字体",
+      "fontScale": "字号缩放",
+      "appScale": "界面缩放"
+    },
+    "maintenance": {
+      "title": "维护",
+      "description": "日志与缓存",
+      "cacheSize": "缓存占用",
+      "calculating": "正在计算…",
+      "logFiles": "{count} 个日志文件",
+      "exportLogs": "导出日志",
+      "exportAction": "导出",
+      "clearCache": "清理缓存",
+      "clearAction": "清理",
+      "clearTitle": "清理缓存？",
+      "clearConfirm": "将删除本地日志与缓存文件，设备设置与插件不受影响。",
+      "clearConfirmAction": "确认清理",
+      "clearToast": "缓存已清理",
+      "exportToast": "日志已导出",
+      "errorToast": "操作失败，请稍后重试"
+    },
+    "accent": {
+      "label": "强调色",
+      "blue": "蓝色",
+      "violet": "紫色",
+      "emerald": "绿色",
+      "amber": "琥珀",
+      "rose": "玫红",
+      "system": "跟随系统"
+    },
+    "density": {
+      "label": "界面密度",
+      "compact": "紧凑",
+      "comfortable": "舒适",
+      "spacious": "宽松"
+    },
+    "font": {
+      "system": "系统默认"
+    }
+  },
+  "plugins": {
+    "title": "插件",
+    "openFolder": "打开插件目录",
+    "reload": "重新扫描",
+    "import": {
+      "title": "导入插件",
+      "description": "从本地文件夹或 .zip 压缩包复制一个插件到插件目录。导入后会保持关闭，首次启用时需要确认信任。",
+      "folder": "选择文件夹…",
+      "archive": "选择压缩包…",
+      "hint": "只接受包含 plugin.json 的文件夹或压缩包；导入不会自动运行插件。",
+      "failed": "导入失败：{message}",
+      "doneToast": "已导入 {count} 个插件",
+      "doneNone": "没有导入新插件"
+    },
+    "trust": {
+      "title": "允许「{name}」运行？",
+      "description": "插件是外部进程，会以你的用户权限读取文件、访问网络。只启用你信任来源的插件；不确定时请保持关闭。信任绑定到当前的清单与入口脚本，文件变化后需要重新确认。",
+      "confirm": "信任并启用",
+      "untrusted": "未信任",
+      "revoke": "取消信任",
+      "revokeTitle": "取消对「{name}」的信任？",
+      "revokeDescription": "插件会被立即停用，之后再次启用需要重新确认信任。插件文件和启用记录不会删除。",
+      "revokedToast": "已取消对「{name}」的信任"
+    },
+    "run": "运行一次",
+    "testPlayer": "测试播放器协议",
+    "runToast": "测试运行完成：{result}",
+    "runOk": "成功",
+    "runFailed": "失败",
+    "runTimeout": "超时",
+    "lastRun": "上次运行",
+    "lastRunMeta": "{event} · {duration} ms · 退出码 {code}",
+    "lastRunNoExit": "{event} · {duration} ms",
+    "output": "输出",
+    "noOutput": "（无输出）",
+    "apiVersion": "API v{version}",
+    "loading": "正在扫描插件…",
+    "noDescription": "该插件未提供说明。",
+    "builtin": "内置",
+    "builtinPlayers": {
+      "title": "内置播放器",
+      "meta": "已启用 {enabled} / {total}",
+      "mpvHint": "使用完整版随包安装的 MPV，支持暂停、进度与音量控制。",
+      "browserHint": "在电脑浏览器中打开接收页播放，可同步播放进度。",
+      "liteHint": "Lite 版不包含内置 MPV。可在「添加插件」里接入已安装的 VLC、PotPlayer 等播放器；完整版随包提供 MPV。",
+      "unavailable": "未找到可执行文件，暂时无法使用。"
+    },
+    "type": {
+      "title": "添加哪种插件？",
+      "description": "类型决定插件要做的事，创建后不可更改。",
+      "events": {
+        "title": "事件插件",
+        "description": "在播放开始、暂停、停止等时刻运行脚本。"
+      },
+      "players": {
+        "title": "播放器插件",
+        "description": "给投屏的播放器列表增加一个目标。"
+      }
+    },
+    "players": "播放器：{names}",
+    "lastRunError": "上次运行失败：{message}",
+    "kind": {
+      "events": "事件",
+      "players": "播放器"
+    },
+    "enabledCount": "已启用 {enabled} / {total}",
+    "savedToast": "已保存插件「{name}」",
+    "deletedToast": "已删除插件「{name}」",
+    "enable": "启用 {name}",
+    "disable": "停用 {name}",
+    "empty": {
+      "title": "暂无可用插件",
+      "description": "点击「添加插件」创建插件，或把插件文件夹放入插件目录后重新扫描。"
+    },
+    "listTitle": "已安装",
+    "add": "添加插件",
+    "edit": "编辑",
+    "script": "编辑脚本",
+    "delete": "删除",
+    "deleteTitle": "删除插件 {name}？",
+    "deleteDescription": "插件目录会被删除，已保存的启用状态也会清除。此操作无法撤销。",
+    "form": {
+      "addTitleEvents": "添加事件插件",
+      "addTitlePlayers": "添加播放器插件",
+      "editTitle": "编辑{type}",
+      "descriptionEdit": "插件类型创建后不可更改；这里只修改它自己的信息与脚本或播放器。",
+      "descriptionEvents": "在播放开始、暂停、停止等时刻运行脚本。只需填写基本信息与订阅事件。",
+      "descriptionPlayers": "给投屏的播放器列表增加一个目标。只需填写基本信息与播放器。",
+      "sections": {
+        "basic": {
+          "title": "基本信息",
+          "description": "这些内容会显示在插件列表里。"
+        },
+        "events": {
+          "title": "订阅事件",
+          "description": "勾选时机后，LumaCast 会在这些时刻启动一次入口脚本，并把事件数据以 JSON 写入它的标准输入。"
+        },
+        "players": {
+          "title": "播放器",
+          "description": "声明后，这个播放器会出现在投屏时的播放器列表里。不需要可以留空。"
+        },
+        "advanced": {
+          "title": "高级",
+          "description": "通常不需要修改；这些字段也可以直接在 plugin.json 里手写。"
+        }
+      },
+      "name": "名称",
+      "version": "版本",
+      "descriptionLabel": "说明",
+      "descriptionHint": "一句话介绍这个插件做什么，会显示在列表里。",
+      "entry": "入口脚本",
+      "entryAuto": "保存后自动创建 main.{ext}",
+      "eventsSelected": "已选 {count} 个",
+      "eventsHint": "不订阅事件可以留空。位置每 750ms 的进度更新不会触发事件。",
+      "openEditor": "打开编辑器",
+      "payloadTitle": "脚本会收到什么数据",
+      "payloadHint": "每次触发都会把下面的 JSON 写入标准输入后关闭它。volume.changed 事件中的 volume / muted 是新值。",
+      "addPlayer": "添加播放器",
+      "noPlayers": "还没有播放器。只订阅事件的插件可以留空。",
+      "playerName": "显示名称",
+      "playerTransport": "控制方式",
+      "playerEntry": "播放器脚本",
+      "playerEntryAuto": "保存后自动创建 .{ext} 脚本",
+      "executable": "可执行文件",
+      "executableHint": "可填写 PATH 中的程序名，或程序与脚本的绝对路径。",
+      "executablePlaceholder": "mpv 或 C:\\Program Files\\mpv\\mpv.exe",
+      "chooseExecutable": "选择文件",
+      "transportHints": {
+        "plugin": "由插件自己的常驻脚本处理播放，按播放器协议通信。",
+        "mpv_ipc": "直接控制已安装的 mpv，不需要写脚本。",
+        "vlc_http": "通过 VLC 的 HTTP 接口控制。",
+        "launch": "只启动程序，不读取进度，也不能暂停。"
+      },
+      "playerArgs": "启动参数",
+      "playerArgsHint": "用逗号分隔；{uri} 与 {title} 会被替换。",
+      "proxy": "经应用转发媒体",
+      "proxyHint": "开启后媒体流经应用本地转发端点，适合需要统一来源的播放器。",
+      "timeout": "执行超时（毫秒）",
+      "timeoutHint": "单次事件运行的上限，范围 500–60000；留空使用默认 5000。",
+      "capabilities": "可选控制能力",
+      "capabilitiesHint": "只对「插件自己的进程」生效。发送未声明的可选命令时，应用只更新自己的状态，不会要求播放器执行。",
+      "capabilitiesAll": "默认：全部支持",
+      "capabilitiesCore": "仅加载、播放与停止",
+      "capabilitiesReset": "恢复默认",
+      "capabilitiesNoPlugin": "当前没有「插件自己的进程」播放器，能力声明不适用。",
+      "advancedNote": "capabilities 与 timeoutMs 是高级字段：表单会保留未展示的值，也可以直接编辑 plugin.json。",
+      "removePlayer": "移除播放器",
+      "save": "保存",
+      "add": "添加",
+      "transport": {
+        "plugin": "插件自己的进程",
+        "mpv_ipc": "mpv（内置协议）",
+        "vlc_http": "VLC（内置协议）",
+        "launch": "仅启动（内置协议）"
+      },
+      "errors": {
+        "name": "请填写插件名称。",
+        "version": "请填写版本号。",
+        "eventsRequired": "请至少订阅一个事件。",
+        "playersRequired": "请至少添加一个播放器。",
+        "playersMax": "播放器最多 {count} 个。",
+        "playerName": "每个播放器都需要显示名称。",
+        "playerExecutable": "播放器「{name}」还没有选择可执行文件。",
+        "timeout": "执行超时需为 500–60000 之间的整数毫秒。",
+        "saveFailed": "保存失败，请查看上方错误信息。"
+      }
+    },
+    "editor": {
+      "title": "编辑插件脚本",
+      "description": "直接编辑插件目录里的文本文件。保存后会重新扫描插件，新脚本立即生效。",
+      "files": "文件",
+      "newFile": "新建文件",
+      "noFiles": "还没有文件。点击右上角新建，或先保存插件表单。",
+      "path": "文件路径",
+      "pathHint": "相对插件目录；可以带一层子目录，例如 scripts/player.ps1。",
+      "save": "保存",
+      "saved": "已保存",
+      "unsaved": "有未保存的修改",
+      "discardTitle": "放弃未保存的修改？",
+      "discardDescription": "当前文件的修改尚未保存，继续操作会丢失这些修改。",
+      "discard": "放弃修改",
+      "errors": {
+        "path": "请填写文件路径。",
+        "saveFailed": "保存失败，请查看上方错误信息。"
+      }
+    }
+  },
+  "help": {
+    "title": "帮助",
+    "steps": {
+      "title": "投屏步骤",
+      "one": "确认手机与电脑连接同一 Wi-Fi 或热点。",
+      "two": "在手机视频应用中打开投屏或电视功能。",
+      "three": "在设备列表中选择当前设备名称。",
+      "four": "在播放器窗口中播放；概览页仅显示当前状态。"
+    },
+    "controls": {
+      "title": "播放器控制",
+      "play": "播放与暂停：使用播放器窗口中的控制按钮。",
+      "seek": "进度：拖动播放器进度条以跳转。",
+      "volume": "音量与静音：调整播放器或系统音量。",
+      "stop": "停止：关闭播放器窗口，或在手机端停止投屏。"
+    },
+    "faq": {
+      "title": "常见问题",
+      "findQuestion": "手机无法发现设备",
+      "findAnswer": "确认手机与电脑处于同一网络，并允许 LumaCast 通过 Windows 防火墙。",
+      "soundQuestion": "投屏后无声音",
+      "soundAnswer": "检查播放器或系统是否静音，并确认输出设备工作正常。",
+      "playbackQuestion": "视频无法播放",
+      "playbackAnswer": "在设置中确认播放器路径有效，然后重新发起投屏。",
+      "networkQuestion": "播放频繁中断",
+      "networkAnswer": "检查 Wi-Fi 信号，并缩短手机、电脑与路由器之间的距离。"
+    }
+  },
+  "about": {
+    "title": "关于",
+    "liteBadge": "Lite",
+    "infoTitle": "应用信息",
+    "version": "版本",
+    "runtime": "运行环境",
+    "runtimeDesktop": "Tauri 桌面应用",
+    "runtimeBrowser": "浏览器演示模式",
+    "identifier": "应用标识",
+    "license": "许可证",
+    "licenses": "开源许可",
+    "licensesTitle": "开源许可",
+    "licensesDescription": "第三方组件、版权与许可证说明",
+    "repository": "代码仓库",
+    "stackTitle": "技术栈",
+    "stackNote": "Rust 负责 DLNA、播放器接入与设备状态，React 负责界面，媒体解码由所选播放器完成。",
+    "updateCheck": "检查更新",
+    "updateChecking": "正在检查…",
+    "updateUpToDate": "已是最新版本",
+    "updateAvailable": "发现新版本 {version}",
+    "updateNotes": "更新说明",
+    "updateNotesTitle": "版本 {version} 更新说明",
+    "updateNotesDescription": "本次版本的变更与注意事项。",
+    "updateDownload": "下载并安装",
+    "updateDownloading": "正在下载 {percent}%",
+    "updateDownloadingUnknown": "正在下载…",
+    "updateCancel": "取消",
+    "updateReady": "已安装 {version}，重启后生效",
+    "updateRestart": "重启应用",
+    "updateFailed": "检查失败：{message}",
+    "updateUnavailable": "浏览器模式无法检查更新，请在桌面应用中使用。",
+    "openRepository": "在浏览器中打开 {url}",
+    "footer": "© {year} LumaCast · MIT License"
+  },
+  "sidebar": {
+    "version": "v{version}",
+    "deviceOnline": "设备在线",
+    "deviceOffline": "设备离线",
+    "receiverAddress": "接收页地址",
+    "copyAddress": "复制接收页地址",
+    "copied": "已复制",
+    "addressUnavailable": "尚未获取局域网地址",
+    "collapse": "收起侧栏",
+    "expand": "展开侧栏",
+    "locked": "窗口宽度不足，侧栏已锁定为收起状态",
+    "resize": "调整侧栏宽度"
+  },
+  "window": {
+    "minimize": "最小化",
+    "maximize": "最大化",
+    "restore": "还原",
+    "close": "关闭窗口"
+  },
+  "a11y": {
+    "deviceStatus": "设备状态"
+  }
+}
