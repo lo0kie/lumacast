@@ -1,0 +1,19 @@
+{
+  "id": "lookie.hello",
+  "name": "Hello World",
+  "version": "1.0.0",
+  "description": "把收到的播放事件追加到插件目录下的 events.log，用于验证插件链路。",
+  "apiVersion": 1,
+  "entry": "hello.ps1",
+  "args": [],
+  "events": [
+    "playback.started",
+    "playback.paused",
+    "playback.resumed",
+    "playback.stopped",
+    "volume.changed",
+    "device.started",
+    "device.stopped"
+  ],
+  "timeoutMs": 3000
+}

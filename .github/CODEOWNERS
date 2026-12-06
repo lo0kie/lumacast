@@ -1,0 +1,10 @@
+# Default owners for everything in the repository.
+* @lo0kie
+
+# High-risk areas: require owner review.
+/src-tauri/src/infrastructure/dlna/ @lo0kie
+/src-tauri/src/infrastructure/player/ @lo0kie
+/src-tauri/src/infrastructure/plugins/ @lo0kie
+/src/contracts/ @lo0kie
+/scripts/ @lo0kie
+/.github/workflows/ @lo0kie

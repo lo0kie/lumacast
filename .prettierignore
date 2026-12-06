@@ -1,0 +1,10 @@
+dist
+coverage
+node_modules
+src-tauri/target
+src-tauri/gen
+src-tauri/icons
+package-lock.json
+pnpm-lock.yaml
+# 内置的 hls.js light 构建（见 public/receiver-hls.LICENSE.txt）
+public/receiver-hls.js

@@ -1,0 +1,90 @@
+/* Tailwind v4 只处理 .css 文件，指令与 @theme 映射必须放在这里；其余样式在 index.scss */
+@import 'tailwindcss';
+@import 'overlayscrollbars/overlayscrollbars.css';
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted-fg);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ring: var(--accent-ring);
+  --color-accent-text: var(--accent-text);
+  --color-accent-lift: var(--accent-lift);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  --font-sans: var(--font-family-ui);
+  --font-mono: var(--font-family-mono);
+
+  --text-xs: var(--fs-xs);
+  --text-sm: var(--fs-sm);
+  --text-base: var(--fs-base);
+  --text-lg: var(--fs-lg);
+  --text-xl: var(--fs-xl);
+  --text-2xl: var(--fs-2xl);
+  --text-3xl: var(--fs-3xl);
+  --text-4xl: var(--fs-4xl);
+
+  --spacing: var(--space-unit);
+}
+
+/* 手风琴展开 / 收起。
+   两个约束决定了这个写法：
+
+   1. 必须用 keyframes。Radix 在每次开关时把内联 transition-duration 设为 0s 再测量
+      高度，基于 transition 的动画会被那次强制重算吃掉。
+   2. 不能用 height + var(--radix-accordion-content-height)。该变量由 Radix 测量后写入，
+      展开的第一帧还没有值，`to` 无效会让动画直接跳到终值（展开无动画、收起有动画）。
+
+   改用 grid-template-rows 的 0fr → 1fr：原生可插值，不依赖任何测量结果。 */
+@keyframes accordion-open {
+  from {
+    grid-template-rows: 0fr;
+  }
+  to {
+    grid-template-rows: 1fr;
+  }
+}
+
+@keyframes accordion-close {
+  from {
+    grid-template-rows: 1fr;
+  }
+  to {
+    grid-template-rows: 0fr;
+  }
+}
+
+/* 直接写类：Tailwind 的变体只能修饰它自己生成的 utility，
+   这两个 keyframes 是手写的，不适合走 --animate-* token。
+
+   动画绑定 Radix 的 data-state，由 React Activity 负责隐藏页面时保留状态。 */
+/* .accordion-content 是 grid，行高在 0fr / 1fr 之间插值；
+   它自己带 overflow: hidden，把超出 0 行的内容裁掉。
+   内层裁剪层不能带 padding：border-box 下 padding 无法收缩到 0，会把行高顶出来。 */
+.accordion-content {
+  display: grid;
+  overflow: hidden;
+  grid-template-rows: 1fr;
+}
+
+.accordion-content[data-state='closed'] {
+  grid-template-rows: 0fr;
+  animation: accordion-close var(--dur-base) var(--ease-out) both;
+}
+
+.accordion-content[data-state='open'] {
+  animation: accordion-open var(--dur-base) var(--ease-out) both;
+}
+
+.accordion-content > * {
+  min-height: 0;
+}

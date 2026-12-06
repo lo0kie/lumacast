@@ -1,0 +1,67 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "LumaCast Lite",
+  "version": "0.1.0",
+  "identifier": "lookie.lumacast.lite",
+  "build": {
+    "beforeDevCommand": "pnpm dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "pnpm build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "LumaCast",
+        "decorations": false,
+        "browserAcceleratorKeys": false,
+        "zoomHotkeysEnabled": false,
+        "width": 1180,
+        "height": 760,
+        "minWidth": 380,
+        "minHeight": 560,
+        "resizable": true,
+        "fullscreen": false,
+        "visible": false,
+        "center": true,
+        "backgroundColor": "#111113"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data: asset: http://asset.localhost; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "useLocalToolsDir": true,
+    "publisher": "lo0kie",
+    "copyright": "Copyright (c) 2026 lo0kie",
+    "shortDescription": "轻量桌面 DLNA 媒体渲染器",
+    "longDescription": "LumaCast 是一个轻量的桌面 DLNA/UPnP 媒体渲染器：手机视频 App 在局域网内发现它并推送视频，可选择本机播放器或浏览器接收播放，支持插件扩展播放器、主题化设置与常驻托盘。完整版内置 mpv，Lite 版可自行配置播放器。",
+    "category": "Video",
+    "homepage": "https://github.com/lo0kie/lumacast",
+    "license": "MIT",
+    "licenseFile": "../LICENSE",
+    "createUpdaterArtifacts": true,
+    "resources": {
+      "../LICENSE": "LICENSE",
+      "../docs/THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md",
+      "../public/receiver-hls.LICENSE.txt": "licenses/hls.js.txt"
+    },
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDg3QTdFRDVDQTgzQ0ZEREUKUldUZS9UeW9YTzJuaCtpRjNERFErY201SWRkdTJ1ZDQ0bDEvenlIYTBmcGNCdDR1UE5ZbkFnM1kK",
+      "endpoints": ["https://github.com/lo0kie/lumacast/releases/latest/download/latest-lite.json"]
+    }
+  }
+}

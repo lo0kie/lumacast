@@ -1,0 +1,22 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "LumaCast",
+  "identifier": "lookie.lumacast",
+  "bundle": {
+    "resources": {
+      "../LICENSE": "LICENSE",
+      "../docs/THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md",
+      "../public/receiver-hls.LICENSE.txt": "licenses/hls.js.txt",
+      "resources/mpv/mpv.exe": "mpv/mpv.exe",
+      "resources/mpv/Copyright": "mpv/Copyright",
+      "resources/mpv/LICENSE.GPL": "mpv/LICENSE.GPL",
+      "resources/mpv/LICENSE.LGPL": "mpv/LICENSE.LGPL",
+      "resources/mpv/README.md": "mpv/README.md"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": ["https://github.com/lo0kie/lumacast/releases/latest/download/latest.json"]
+    }
+  }
+}

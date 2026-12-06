@@ -1,0 +1,57 @@
+[package]
+name = "lumacast"
+version = "0.1.0"
+description = "A lightweight DLNA media renderer for the desktop"
+authors = ["LumaCast Contributors"]
+edition = "2021"
+rust-version = "1.85"
+license = "MIT"
+
+[lib]
+name = "lumacast_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+async-trait = "0.1"
+axum = "0.8"
+fastrand = "2"
+fontdb = { version = "0.24", default-features = false, features = ["fs"] }
+if-addrs = "0.15"
+interprocess = { version = "2", features = ["tokio"] }
+itertools = "0.14"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream", "json"] }
+roxmltree = "0.21"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+socket2 = "0.6"
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-autostart = "2"
+tauri-plugin-clipboard-manager = "2.3.3"
+tauri-plugin-dialog = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-process = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-sql = { version = "2", features = ["sqlite"] }
+tauri-plugin-updater = "2"
+thiserror = "2"
+time = { version = "0.3", features = ["formatting", "macros"] }
+tokio = { version = "1", features = ["full"] }
+tokio-util = { version = "0.7", features = ["io"] }
+tracing = "0.1"
+tracing-appender = "0.2"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+url = "2"
+uuid = { version = "1", features = ["v4"] }
+zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-registry = "0.6"
+
+[dev-dependencies]
+base64 = "0.22"
+minisign-verify = "0.3"

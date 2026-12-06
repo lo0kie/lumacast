@@ -1,0 +1,22 @@
+node_modules/
+dist/
+artifacts/
+coverage/
+.vite/
+.cache/
+src-tauri/target/
+src-tauri/gen/
+src-tauri/resources/mpv/mpv.exe
+*.log
+__pycache__/
+*.py[cod]
+# 签名私钥与证书：tauri signer 默认写在 ~/.tauri，但没人应该把它们放进仓库。
+# 一旦提交进公开仓库，updater 签名即永久泄露，只能换密钥重发所有版本。
+.tauri/
+*.key
+*.pem
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111113" />
+    <meta name="description" content="LumaCast — 把手机里的视频，投到桌面大屏" />
+    <title>LumaCast</title>
+    <style>
+      /* 关键内联样式：外链 CSS 到达前先铺正确底色，避免首帧白屏。 */
+      html,
+      body,
+      #root {
+        min-height: 100%;
+      }
+
+      html {
+        background: #111113;
+        color-scheme: dark;
+      }
+
+      html[data-theme='light'] {
+        background: #f2f2f4;
+        color-scheme: light;
+      }
+
+      body {
+        margin: 0;
+        background: inherit;
+      }
+    </style>
+    <script>
+      // 首帧前先按上次解析出的主题定好底色，避免浅色主题先闪一帧深色。
+      // 偏好存在 SQLite 里，这里只读 applyTheme 镜像过来的那份。
+      (function () {
+        var stored = null;
+        try {
+          stored = localStorage.getItem('lumacast.theme');
+        } catch (error) {
+          // 存储不可用时退回系统配色。
+        }
+        var dark =
+          stored === 'dark' ||
+          (stored !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark ? '#111113' : '#f2f2f4');
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
